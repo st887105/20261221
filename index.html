@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>車城國小｜永不猜輸的猜拳系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   永不猜輸的猜拳系統 — 自建輕量 CSS（無 Tailwind CDN、無外部 CSS 依賴）
+   ⚠️ 日後新增樣式請直接補在本區塊，不要引入 cdn.tailwindcss.com
+   ============================================================ */
+:root{
+  --navy:#1B2A44;--navy-2:#24375A;--blue:#1F4F9C;--blue-bg:#E8EEF8;--paper:#F4F7FB;--card:#fff;
+  --ink:#1B2430;--muted:#4C5A6E;--line:#DCE4EF;--green:#1E6B3A;--green-bg:#E6F2EA;
+  --red:#B42318;--red-bg:#FDECEA;--orange:#D9822B;--amber-bg:#FFF4E5;--amber-ink:#5A3A0E;
+  --r:14px;--shadow:0 4px 18px rgba(27,42,68,.08);
+}
+*,::before,::after{box-sizing:border-box;border:0 solid var(--line);margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit;background:none}
+input,select,textarea{font:inherit;color:inherit}
+img,svg,iframe{max-width:100%;display:block}
+a{color:var(--blue)}
+
+/* Header */
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:30}
+.hwrap{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;flex-direction:column;line-height:1.25}
+.brand small{font-size:12px;color:#B9C8E3}
+.brand b{font-size:18px;font-weight:900}
+.version-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 10px;font-size:12px;color:#fff}
+.version-badge:hover{background:rgba(255,255,255,.3)}
+.hspacer{flex:1}
+.desk-nav{display:flex;gap:4px;align-items:center}
+.desk-nav button,.desk-nav a{color:#DDE6F3;font-size:14px;padding:8px 10px;border-radius:8px;text-decoration:none}
+.desk-nav button:hover,.desk-nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid #3B4D6E;background:var(--navy-2);align-items:center;justify-content:center}
+.menu-pop{position:absolute;right:12px;top:62px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2);min-width:200px;padding:6px;z-index:40}
+.menu-pop button,.menu-pop a{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px;font-size:15px;color:var(--ink);text-decoration:none}
+.menu-pop button:hover,.menu-pop a:hover{background:var(--blue-bg)}
+.chip{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+
+.envbar{background:var(--green-bg);color:#1E4A2C;font-size:12px;text-align:center;padding:5px 12px}
+.envbar.local{background:var(--amber-bg);color:var(--amber-ink)}
+#errBanner{background:var(--red);color:#fff;text-align:center;padding:8px 14px;font-size:14px}
+
+main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 12px}
+
+/* Generic */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 200px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.muted{color:var(--muted);font-size:13px}
+.h2{font-size:21px;font-weight:900;line-height:1.4}
+.h3{font-size:16px;font-weight:700}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-blue{background:var(--blue-bg);color:var(--blue)}
+.tag-gray{background:#EEF2F8;color:var(--muted)}
+.tag-orange{background:var(--amber-bg);color:var(--amber-ink)}
+.note{background:var(--amber-bg);color:var(--amber-ink);border-radius:12px;padding:10px 14px;font-size:14px}
+.okbox{background:var(--green-bg);color:#1E4A2C;border-radius:12px;padding:10px 14px;font-size:14px}
+.badbox{background:var(--red-bg);color:#7A1A12;border-radius:12px;padding:10px 14px;font-size:14px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid transparent}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#163A73}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-ghost{background:#fff;border-color:#C9D3E1;color:var(--ink)}
+.btn-ghost:hover{background:var(--blue-bg)}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.field input,.field select,.field textarea{font-weight:400;border:1px solid #C9D3E1;border-radius:10px;padding:10px 12px;min-height:44px;background:#fff;width:100%}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+
+/* Login */
+.login-wrap{max-width:460px;margin:12px auto}
+.pick-btn{justify-content:space-between;font-weight:400}
+
+/* Map */
+.progress{height:10px;background:#E3E9F2;border-radius:6px;overflow:hidden;flex:1}
+.progress > div{height:10px;background:var(--blue);border-radius:6px}
+.stage-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.stage-card{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stage-card.current{border:2px solid var(--blue)}
+.stage-card.locked{opacity:.65;cursor:not-allowed}
+.stage-card:not(.locked):hover{background:var(--blue-bg)}
+.num{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 40px;background:#C9D3E1}
+.num.done{background:var(--green);color:#fff}
+.num.now{background:var(--blue);color:#fff}
+
+/* Stage */
+.stage-head{display:flex;flex-direction:column;gap:4px}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.two-col{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.video-box{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Accordion */
+.acc{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.acc + .acc{margin-top:8px}
+.acc summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:flex-start}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::before{content:'▸';color:var(--blue)}
+.acc[open] summary::before{content:'▾'}
+.acc[open]{border:2px solid var(--blue)}
+.acc .acc-body{padding:0 14px 14px;font-size:14px;color:#3A4658}
+.acc .acc-body ol,.acc .acc-body ul{padding-left:20px}
+
+/* Carousel */
+.carousel{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;min-height:190px;display:flex;flex-direction:column;gap:10px}
+.slide-title{font-size:20px;font-weight:900;color:var(--blue)}
+.car-ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.dots{display:flex;gap:8px}
+.dots span{width:10px;height:10px;border-radius:5px;background:#C9D3E1}
+.dots span.on{background:var(--blue);width:22px}
+
+/* Quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.q + .q{margin-top:10px}
+.q legend{font-weight:700;font-size:15px;padding:0 4px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:15px}
+.opt:hover{background:var(--blue-bg)}
+.opt input{margin-top:6px;width:18px;height:18px;flex:0 0 18px}
+.q.right{border:2px solid var(--green);background:#F6FBF7}
+.q.wrong{border:2px solid var(--red);background:#FFF8F7}
+
+/* Counts & checks */
+.count-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.count-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;font-size:15px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:4px;flex:0 0 20px}
+.preview-img{max-height:240px;border-radius:10px;border:1px solid var(--line)}
+
+/* Trials table */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{background:#EEF2F8;text-align:left;padding:8px 10px;white-space:nowrap}
+.tbl td{padding:6px 10px;border-top:1px solid #EEF2F8;vertical-align:middle}
+.tbl select,.tbl input{border:1px solid #C9D3E1;border-radius:8px;padding:6px 8px;min-height:40px;background:#fff}
+.tbl input{width:84px}
+.res-ok{color:var(--green);font-weight:700}
+.res-bad{color:var(--red);font-weight:700}
+.score-big{font-size:28px;font-weight:900}
+
+/* Tooltip */
+.tip{position:relative;display:inline-flex}
+.tip-btn{width:24px;height:24px;border-radius:12px;border:1px solid var(--blue);color:var(--blue);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:#fff}
+.tip-text{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:230px;background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:400;line-height:1.6;z-index:20;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+
+/* Matching */
+.match-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.match-row:last-child{border-bottom:0}
+.match-row select{border:1px solid #C9D3E1;border-radius:10px;padding:8px;min-height:44px;background:#fff;width:100%}
+
+/* Modal / sheet */
+.modal{position:fixed;inset:0;background:rgba(27,42,68,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:460px;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 48px rgba(0,0,0,.25)}
+.modal-box.wide{max-width:760px}
+.sheet{position:fixed;inset:0;background:rgba(27,42,68,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet-box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.sheet-handle{width:44px;height:5px;background:#C9D3E1;border-radius:3px;align-self:center}
+.grp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grp-grid button{min-height:48px;border-radius:12px;border:1px solid #C9D3E1;background:#fff;font-size:15px}
+.grp-grid button.on{border:2px solid var(--blue);background:var(--blue-bg);font-weight:700}
+
+/* Toast / loading */
+#toast{position:fixed;top:74px;right:14px;z-index:80;background:var(--green);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.2);max-width:calc(100vw - 28px)}
+#toast.err{background:var(--red)}
+#toast.info{background:var(--navy)}
+#loading{position:fixed;inset:0;background:rgba(244,247,251,.75);z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:700}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid #C9D3E1;border-top-color:var(--blue);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Teacher */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:24px;font-weight:900}
+.seg{display:inline-flex;border:1px solid #C9D3E1;border-radius:12px;overflow:hidden;background:#fff}
+.seg button{padding:8px 14px;min-height:44px;font-size:14px}
+.seg button.on{background:var(--blue);color:#fff;font-weight:700}
+.kebab{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+.kebab:hover{background:var(--blue-bg)}
+.kebab-pop{position:fixed;background:#fff;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.2);padding:6px;z-index:65;min-width:170px}
+.kebab-pop button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-size:14px}
+.kebab-pop button:hover{background:var(--blue-bg)}
+.list-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.list-item + .list-item{margin-top:10px}
+.cards3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left}
+.wcard:hover{border-color:var(--blue)}
+.clamp-4{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ans-label{font-size:12px;color:var(--muted);font-weight:700}
+.ans{font-size:14px;white-space:pre-wrap;word-break:break-word}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#E3E9F2 25%,#F1F4F9 50%,#E3E9F2 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.cl-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+
+@media(max-width:820px){
+  .desk-nav{display:none}
+  .burger{display:inline-flex}
+  .brand b{font-size:16px}
+  .hide-sm{display:none}
+}
+/* ⚠️ .hidden 必須放在所有 display 設定之後 */
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="brand"><small>保力 AI 新興科技區｜AI 學習機制專題</small><b>車城國小｜永不猜輸的猜拳系統</b></div>
+    <button class="version-badge" id="verBadge" onclick="openChangelog()" aria-label="看更新紀錄">v1.0</button>
+    <div class="hspacer"></div>
+    <span class="chip hidden hide-sm" id="studentChip"></span>
+    <nav class="desk-nav" aria-label="主選單">
+      <button onclick="goMap()">關卡地圖</button>
+      <a href="https://st887105.github.io/20261129" target="_blank" rel="noopener">作品畫廊</a>
+      <button id="navTeacher" onclick="openTeacherLogin()">老師主控台</button>
+      <button id="navLogout" class="hidden" onclick="logout()">登出</button>
+    </nav>
+    <button class="burger" aria-label="開啟選單" onclick="toggleMenu()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <div class="menu-pop hidden" id="menuPop">
+    <div class="muted" id="menuWho" style="padding:8px 14px"></div>
+    <button onclick="toggleMenu();goMap()">關卡地圖</button>
+    <a href="https://st887105.github.io/20261129" target="_blank" rel="noopener">作品畫廊</a>
+    <button onclick="toggleMenu();openChangelog()">更新紀錄</button>
+    <button onclick="toggleMenu();openTeacherLogin()">老師主控台</button>
+    <button onclick="toggleMenu();logout()">登出</button>
+  </div>
+</header>
+<div class="envbar" id="envBar"></div>
+<div id="errBanner" class="hidden"></div>
+
+<main>
+<!-- ================= 登入 ================= -->
+<section id="view-login" class="login-wrap">
+  <div class="card stack">
+    <div class="stack" style="gap:6px">
+      <span class="muted">落山風 AI 研究所的挑戰</span>
+      <h1 class="h2">教 AI 認得你的手勢，讓電腦永遠出剋你的拳</h1>
+      <p class="muted">用 PTC 帳號登入，下次用同一個帳號就能接著做。</p>
+    </div>
+    <label class="field">PTC 帳號<input id="inPtc" placeholder="例：ptc1234567" maxlength="40" autocomplete="username" autocapitalize="off" spellcheck="false" oninput="ptcHint()" onkeydown="if(event.key==='Enter')doLogin()"></label>
+    <p class="muted" id="ptcHintText" style="margin-top:-8px">一定要打 ptc 開頭，後面接數字。</p>
+    <label class="field">姓名（第一次登入要填）<input id="inName" placeholder="你的名字" maxlength="20" onkeydown="if(event.key==='Enter')doLogin()"></label>
+    <div class="field">組別
+      <button class="btn btn-ghost pick-btn" type="button" onclick="openGroupSheet()"><span id="groupLabel">選你的組別</span><span aria-hidden="true">▾</span></button>
+    </div>
+    <button class="btn btn-primary btn-block" id="btnLogin" onclick="doLogin()">開始任務</button>
+  </div>
+</section>
+
+<!-- ================= 地圖 ================= -->
+<section id="view-map" class="hidden stack">
+  <div class="card stack" style="gap:8px">
+    <span class="muted">落山風 AI 研究所的挑戰</span>
+    <h2 class="h2">做出一台永遠不會輸的猜拳機</h2>
+    <p style="font-size:15px">先教 AI 認得拳頭、剪刀、布，再寫程式讓電腦「看到你出什麼，就出剋你的拳」。最後回答所長的問題：這台機器真的公平嗎？</p>
+    <div class="row"><div class="progress"><div id="mapBar" style="width:0"></div></div><b id="mapCount">0 / 5 關</b></div>
+    <span class="muted" id="mapWho"></span>
+  </div>
+  <div class="stage-list" id="stageList"></div>
+  <div class="row">
+    <a class="btn btn-orange" href="https://st887105.github.io/20261129" target="_blank" rel="noopener">到作品畫廊交作品</a>
+  </div>
+</section>
+
+<!-- ================= 第 1 關 ================= -->
+<section id="stage-1" class="hidden stack">
+  <div class="stage-head"><span class="tag tag-blue" style="align-self:flex-start">第 1 關</span><h2 class="h2">AI 怎麼學會的？</h2><p class="muted">看影片、滑四張概念卡，再回答 5 題。答對 4 題就過關，錯了可以重來。</p></div>
+  <div class="two-col">
+    <div class="stack">
+      <div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/4i77SFo4WtI" title="永不猜輸的猜拳系統 教學影片" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+      <div class="carousel" aria-roledescription="輪播">
+        <span class="muted" id="slideNo">1 / 4</span>
+        <div class="slide-title" id="slideTitle"></div>
+        <p id="slideText" style="font-size:15px"></p>
+        <div class="car-ctrl">
+          <button class="btn btn-ghost" onclick="slide(-1)" aria-label="上一張">上一張</button>
+          <div class="dots" id="slideDots"></div>
+          <button class="btn btn-ghost" onclick="slide(1)" aria-label="下一張">下一張</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div id="quizBox"></div>
+      <div id="quizResult" class="mt12 hidden"></div>
+      <div class="row mt12"><button class="btn btn-primary" onclick="gradeQuiz()">交卷</button><button class="btn btn-ghost" onclick="goMap()">回地圖</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 第 2 關 ================= -->
+<section id="stage-2" class="hidden stack">
+  <div class="stage-head"><span class="tag tag-blue" style="align-self:flex-start">第 2 關</span><h2 class="h2">拍下我的手勢資料庫</h2><p class="muted">在 Teachable Machine 建 4 個類別，每類至少拍 100 張。</p></div>
+  <div class="note camNote hidden">這關要用有鏡頭的電腦。手機可以先看步驟，到電腦教室再挑戰。</div>
+  <div class="two-col">
+    <div>
+      <a class="btn btn-primary btn-block" href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener">開啟 Teachable Machine</a>
+      <div class="mt12">
+        <details class="acc" open><summary>1. 建立影像專案</summary><div class="acc-body">按 Get Started → 影像專案（Image Project）→ 標準影像模型。</div></details>
+        <details class="acc"><summary>2. 設定 4 個類別</summary><div class="acc-body">把類別名稱改成：<b>拳頭、剪刀、布、未出拳</b>。按「新增類別」加到 4 個。</div></details>
+        <details class="acc"><summary>3. 用鏡頭拍照，每類至少 100 張</summary><div class="acc-body"><ul><li>按 Webcam，按住 Hold to Record 連續拍。</li><li>鏡頭只拍手，不要拍到臉。</li><li>手換角度、遠近，組員輪流出拳。</li><li>「未出拳」就拍沒有手的畫面。</li></ul></div></details>
+        <details class="acc"><summary>4. 截圖：讓 4 類的張數都看得到</summary><div class="acc-body">截一張畫面，要看得到 4 個類別和各自的張數，傳到右邊。</div></details>
+      </div>
+    </div>
+    <div class="card stack">
+      <b class="h3">每一類拍了幾張？</b>
+      <div class="count-grid">
+        <label class="field">拳頭<input type="number" min="0" inputmode="numeric" id="cnt0"></label>
+        <label class="field">剪刀<input type="number" min="0" inputmode="numeric" id="cnt1"></label>
+        <label class="field">布<input type="number" min="0" inputmode="numeric" id="cnt2"></label>
+        <label class="field">未出拳<input type="number" min="0" inputmode="numeric" id="cnt3"></label>
+      </div>
+      <b class="h3">檢查一下</b>
+      <div>
+        <label class="check"><input type="checkbox" class="s2chk">4 個類別名稱都改好了</label>
+        <label class="check"><input type="checkbox" class="s2chk">鏡頭只拍手，沒有拍到臉</label>
+        <label class="check"><input type="checkbox" class="s2chk">有換角度、遠近</label>
+        <label class="check"><input type="checkbox" class="s2chk">組員輪流出拳</label>
+      </div>
+      <label class="field">上傳截圖<input type="file" accept="image/*" id="s2File" onchange="pickPhoto(this)"></label>
+      <img id="s2Preview" class="preview-img hidden" alt="第二關截圖預覽">
+      <span class="muted" id="s2PhotoState">截圖只有老師看得到。</span>
+      <div class="row"><button class="btn btn-primary" onclick="submitStage2()">送出第 2 關</button><button class="btn btn-ghost" onclick="goMap()">回地圖</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 第 3 關 ================= -->
+<section id="stage-3" class="hidden stack">
+  <div class="stage-head"><span class="tag tag-blue" style="align-self:flex-start">第 3 關</span><h2 class="h2">訓練與測試模型</h2><p class="muted">訓練、上傳拿到模型網址，再出拳測 10 次。認對 8 次就過關。</p></div>
+  <div class="note camNote hidden">這關要用有鏡頭的電腦。手機可以先看步驟，到電腦教室再挑戰。</div>
+  <div class="two-col">
+    <div>
+      <details class="acc" open><summary>1. 按 Train Model 訓練</summary><div class="acc-body">照片比較多，要等一下，訓練時不要切換分頁。</div></details>
+      <details class="acc"><summary>2. 按 Export Model</summary><div class="acc-body">在右邊預覽區按 Export Model（匯出模型）。</div></details>
+      <details class="acc"><summary>3. Upload my model，複製網址</summary><div class="acc-body">選 Upload（共享連結），按 Upload my model，等網址出現後按 copy。網址開頭是 teachablemachine.withgoogle.com/models/。</div></details>
+      <details class="acc"><summary>4. 打開網址，對鏡頭出拳測試</summary><div class="acc-body">按右邊「開啟我的模型」，每次出拳記下 AI 認成什麼、置信度是多少。</div></details>
+      <div class="note mt12">鏡頭只拍手，不要拍到臉。</div>
+    </div>
+    <div class="stack">
+      <div class="card stack">
+        <label class="field" for="modelUrl">貼上你們這組的模型網址</label>
+        <div class="row"><input id="modelUrl" class="grow" style="border:1px solid #C9D3E1;border-radius:10px;padding:10px 12px;min-height:44px" placeholder="https://teachablemachine.withgoogle.com/models/……/" oninput="modelUrlChanged()"><button class="btn btn-primary" onclick="checkModelUrl(true)">檢查網址</button></div>
+        <span class="muted" id="modelState">還沒貼網址。</span>
+        <a class="btn btn-ghost hidden" id="openModel" target="_blank" rel="noopener">開啟我的模型</a>
+      </div>
+      <div class="card stack">
+        <div class="row" style="justify-content:space-between">
+          <b class="h3">10 次出拳測試</b>
+          <span>準確率 <span class="score-big" id="trialScore">0 / 10</span></span>
+        </div>
+        <div class="tblwrap"><table class="tbl"><thead><tr><th>次數</th><th>我出</th><th>AI 認成</th><th><span class="row" style="gap:6px;flex-wrap:nowrap">置信度 %
+          <span class="tip"><button class="tip-btn" type="button" aria-label="什麼是置信度" onclick="toggleTip(event)" onmouseenter="showTip(this)" onmouseleave="hideTip(this)">?</button><span class="tip-text hidden" role="tooltip">AI 有多確定自己認對了。96% 是很確定，58% 是在猜。</span></span></span></th><th>對嗎</th></tr></thead><tbody id="trialBody"></tbody></table></div>
+        <label class="field">哪一次認錯了？你覺得為什麼？（有認錯就要寫）<textarea id="s3Reflect" placeholder="例：第 2 次剪刀被認成布，可能是剪刀的照片太少、光線太暗"></textarea></label>
+        <div id="s3Msg" class="hidden"></div>
+        <div class="row"><button class="btn btn-green" onclick="submitStage3()">送出第 3 關</button><button class="btn btn-ghost" onclick="saveStage3Only()">先存測試紀錄</button><button class="btn btn-ghost" onclick="goMap()">回地圖</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 第 4 關 ================= -->
+<section id="stage-4" class="hidden stack">
+  <div class="stage-head"><span class="tag tag-blue" style="align-self:flex-start">第 4 關</span><h2 class="h2">寫出永不猜輸的程式</h2><p class="muted">先想清楚電腦要出什麼拳，再到 OSEP Scratch3 寫程式。</p></div>
+  <div class="note camNote hidden">這關要用有鏡頭的電腦。手機可以先做剋拳配對，到電腦教室再寫程式。</div>
+  <div class="two-col">
+    <div class="card stack">
+      <b class="h3">剋拳配對：你出什麼，電腦要出什麼才會贏？</b>
+      <div id="matchBox"></div>
+      <div id="matchMsg" class="hidden"></div>
+      <button class="btn btn-primary" onclick="checkMatch()">檢查配對</button>
+    </div>
+    <div class="stack">
+      <a class="btn btn-primary btn-block" href="https://estea8968.github.io/osep_web_serial/app/" target="_blank" rel="noopener">開啟 OSEP Scratch3</a>
+      <div>
+        <details class="acc" open><summary>1. 依老師的提示放積木</summary><div class="acc-body">打開 OSEP Scratch3，照老師協作平台上的積木圖一塊一塊放。</div></details>
+        <details class="acc"><summary>2. 放進你們的模型網址</summary><div class="acc-body">把第 3 關的模型網址貼進影像辨識的積木裡。<br><span id="s4Model" class="muted"></span></div></details>
+        <details class="acc"><summary>3. 新增剪刀、石頭、布三個角色</summary><div class="acc-body">到老師的協作平台下載三張圖，新增角色並改名，再依剋拳配對放積木。<br><a href="https://sites.google.com/cces.ptc.edu.tw/cces10801/%E9%A6%96%E9%A0%81/%E4%BA%94%E5%B9%B4%E7%B4%9A%E8%B3%87%E8%A8%8A%E8%AA%B2/%E8%BB%8A%E5%9F%8E%E5%9C%8B%E5%B0%8F%E9%AB%98%E5%B9%B4%E7%B4%9A%E7%94%9F%E6%88%90%E5%BC%8Fai%E5%B0%88%E9%A1%8C-%E6%B0%B8%E4%B8%8D%E7%8C%9C%E8%BC%B8%E7%9A%84%E7%8C%9C%E6%8B%B3%E7%B3%BB%E7%B5%B1-%E6%B0%B8%E4%B8%8D%E7%8C%9C%E8%BC%B8%E7%9A%84%E7%8C%9C%E6%8B%B3%E7%B3%BB%E7%B5%B1/%E6%B0%B8%E4%B8%8D%E7%8C%9C%E8%BC%B8%E7%9A%84%E7%8C%9C%E6%8B%B3%E7%B3%BB%E7%B5%B1%E9%80%B2%E8%A1%8Cosep-scratch3%E7%B7%A8%E7%A8%8B" target="_blank" rel="noopener">到老師的 OSEP 教學頁</a></div></details>
+        <details class="acc"><summary>4. 存檔：班級-座號-姓名</summary><div class="acc-body">檔名改成「班級-座號-姓名」，下載到自己的電腦保管。</div></details>
+        <details class="acc"><summary>5. 實測，錄影或截圖交到作品畫廊</summary><div class="acc-body">對鏡頭出拳，看電腦是不是每次都出剋你的拳。錄一段影片或截圖，交到作品畫廊。</div></details>
+      </div>
+      <div class="card stack">
+        <b class="h3">完成了嗎？</b>
+        <div>
+          <label class="check"><input type="checkbox" class="s4chk">模型網址已經放進 OSEP</label>
+          <label class="check"><input type="checkbox" class="s4chk">實測時電腦會出剋我的拳</label>
+          <label class="check"><input type="checkbox" class="s4chk">程式存成「班級-座號-姓名」並下載保管</label>
+          <label class="check"><input type="checkbox" class="s4chk">實測影片或截圖已交到作品畫廊</label>
+        </div>
+        <a class="btn btn-orange" href="https://st887105.github.io/20261129" target="_blank" rel="noopener">到作品畫廊交作品</a>
+        <div class="row"><button class="btn btn-green" onclick="submitStage4()">送出第 4 關</button><button class="btn btn-ghost" onclick="goMap()">回地圖</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 第 5 關 ================= -->
+<section id="stage-5" class="hidden stack">
+  <div class="stage-head"><span class="tag tag-blue" style="align-self:flex-start">第 5 關</span><h2 class="h2">優化與反思：AI 公平嗎？</h2><p class="muted">回答所長的 6 個問題，每題至少寫 8 個字。手機也可以作答。</p></div>
+  <div class="card stack">
+    <div class="field">Q1. 本次學習中，建立 AI 模型和設計程式的網站分別叫什麼？
+      <div class="row" style="font-weight:400">
+        <label class="grow">建立 AI 模型：<select id="q1a" style="border:1px solid #C9D3E1;border-radius:10px;padding:8px;min-height:44px;width:100%"></select></label>
+        <label class="grow">設計程式：<select id="q1b" style="border:1px solid #C9D3E1;border-radius:10px;padding:8px;min-height:44px;width:100%"></select></label>
+      </div>
+    </div>
+    <label class="field">Q2. 用鏡頭建立 AI 模型，你有什麼心得？<textarea id="q2"></textarea></label>
+    <label class="field">Q3. 你們的猜拳系統有沒有準確完成？哪裡還不準？<textarea id="q3"></textarea></label>
+    <label class="field">Q4. 你覺得「置信度」是什麼意思？<textarea id="q4"></textarea></label>
+    <div class="field">Q5. 想幫永不猜輸系統加什麼功能？至少寫兩種
+      <input id="q5a" placeholder="功能一，例：加計分板，記錄誰贏幾次">
+      <input id="q5b" placeholder="功能二">
+    </div>
+    <label class="field">Q6. 電腦是「看到你出拳後」才出拳，這樣公平嗎？生活中哪裡有類似的事？<textarea id="q6"></textarea></label>
+    <div id="s5Msg" class="hidden"></div>
+    <div class="row"><button class="btn btn-green" onclick="submitStage5()">送出第 5 關</button><button class="btn btn-ghost" onclick="saveStage5Only()">先存答案</button><button class="btn btn-ghost" onclick="goMap()">回地圖</button></div>
+  </div>
+</section>
+
+<!-- ================= 完成 ================= -->
+<section id="view-complete" class="hidden">
+  <div class="card stack" style="max-width:560px;margin:0 auto;text-align:center;align-items:center">
+    <span class="tag tag-green">五關全部完成</span>
+    <h2 class="h2">你做出了永不猜輸的猜拳系統</h2>
+    <p id="completeWho" style="font-size:15px"></p>
+    <p class="muted">記得把最後的作品交到作品畫廊，也可以回到任一關修改答案。</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn btn-orange" href="https://st887105.github.io/20261129" target="_blank" rel="noopener">到作品畫廊交作品</a>
+      <button class="btn btn-ghost" onclick="goMap()">回關卡地圖</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 教師主控台 ================= -->
+<section id="view-teacher" class="hidden stack">
+  <div class="row" style="justify-content:space-between"><h2 class="h2">老師主控台</h2><div class="row"><button class="btn btn-ghost" onclick="loadStudents()">重新整理</button><button class="btn btn-ghost" onclick="logout()">離開</button></div></div>
+  <div class="stats" id="tStats"></div>
+  <div class="card stack">
+    <div class="row">
+      <label class="field grow">搜尋帳號或姓名<input id="tSearch" placeholder="ptc… 或 姓名" oninput="renderStudents()"></label>
+      <label class="field" style="flex:0 1 160px">組別<select id="tGroup" onchange="renderStudents()"><option value="">全部</option></select></label>
+      <label class="field" style="flex:0 1 180px">日期<select id="tDate" onchange="renderStudents()"><option value="">全部</option></select></label>
+    </div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="檢視方式">
+        <button data-v="table" class="on" onclick="tView('table')">表格</button>
+        <button data-v="list" onclick="tView('list')">清單</button>
+        <button data-v="card" onclick="tView('card')">圖卡</button>
+      </div>
+      <label class="field hidden" id="tFocusWrap" style="flex:0 1 240px">聚焦欄位<select id="tFocus" onchange="renderStudents()"></select></label>
+    </div>
+  </div>
+  <div id="tWrap"></div>
+</section>
+</main>
+
+<footer>車城國小資訊老師徐吉德整理製作@2026｜<span id="footVer">v1.0</span></footer>
+
+<!-- 組別底部面板 -->
+<div class="sheet hidden" id="groupSheet" onclick="if(event.target===this)closeGroupSheet()">
+  <div class="sheet-box" role="dialog" aria-label="選組別">
+    <div class="sheet-handle"></div>
+    <b class="h3">選你的組別</b>
+    <div class="grp-grid" id="grpGrid"></div>
+    <button class="btn btn-primary btn-block" onclick="closeGroupSheet()">確定</button>
+  </div>
+</div>
+
+<!-- 確認彈出視窗 -->
+<div class="modal hidden" id="confirmModal" onclick="if(event.target===this)closeModal('confirmModal')">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <b class="h2" id="cfTitle">確認送出</b>
+    <p id="cfText" style="font-size:15px;white-space:pre-line"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" onclick="closeModal('confirmModal')">再檢查一下</button><button class="btn btn-primary" id="cfOk">確定送出</button></div>
+  </div>
+</div>
+
+<!-- 過關彈出視窗 -->
+<div class="modal hidden" id="passModal" onclick="if(event.target===this)closeModal('passModal')">
+  <div class="modal-box" role="dialog" aria-modal="true" style="text-align:center;align-items:center">
+    <span class="tag tag-green">過關</span>
+    <b class="h2" id="passTitle"></b>
+    <p id="passText" style="font-size:15px"></p>
+    <button class="btn btn-primary" onclick="closeModal('passModal');goMap()">回關卡地圖</button>
+  </div>
+</div>
+
+<!-- 更新紀錄 -->
+<div class="modal hidden" id="clModal" onclick="if(event.target===this)closeModal('clModal')">
+  <div class="modal-box" role="dialog" aria-modal="true"><b class="h2">更新紀錄</b><div id="clList"></div><button class="btn btn-ghost" onclick="closeModal('clModal')">關閉</button></div>
+</div>
+
+<!-- 教師密碼 -->
+<div class="modal hidden" id="pwdModal" onclick="if(event.target===this)closeModal('pwdModal')">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <b class="h2">老師主控台</b>
+    <label class="field">密碼<input id="tPwd" type="password" onkeydown="if(event.key==='Enter')teacherLogin()"></label>
+    <button class="btn btn-primary" onclick="teacherLogin()">進入</button>
+  </div>
+</div>
+
+<!-- 學生詳情 -->
+<div class="modal hidden" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
+  <div class="modal-box wide" role="dialog" aria-modal="true"><div id="detailBody" class="stack"></div><button class="btn btn-ghost" onclick="closeModal('detailModal')">關閉</button></div>
+</div>
+
+<!-- 重設進度 -->
+<div class="modal hidden" id="resetModal" onclick="if(event.target===this)closeModal('resetModal')">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <b class="h2">退回關卡</b>
+    <p id="resetWho" style="font-size:15px"></p>
+    <label class="field">退回到<select id="resetTo"><option value="1">第 1 關</option><option value="2">第 2 關</option><option value="3">第 3 關</option><option value="4">第 4 關</option><option value="5">第 5 關</option></select></label>
+    <p class="muted">學生已寫的答案會留著，只改目前所在的關卡。</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" onclick="closeModal('resetModal')">取消</button><button class="btn btn-primary" onclick="doReset()">確定退回</button></div>
+  </div>
+</div>
+
+<div class="kebab-pop hidden" id="kebabPop"></div>
+<div id="toast" class="hidden" role="status"></div>
+<div id="loading" class="hidden"><div class="spinner"></div><span id="loadingText">處理中…</span></div>
+
+<script>
+/* ============================================================
+   設定
+   ============================================================ */
+const GAS_URL = ''; // ← 部署 GAS 後貼上 Web App 網址（https://script.google.com/macros/s/……/exec）
+const APP_VERSION = 'v1.0';
+const CHANGELOG = [
+  { version: 'v1.0', date: '2026-12-20', desc: '初版：PTC 帳號登入＋組別；五關（AI 怎麼學會的、拍下手勢資料庫、訓練與測試模型、寫出永不猜輸的程式、優化與反思）；第 2 關截圖上傳；第 3 關 10 次測試自動算準確率；老師主控台表格／清單／圖卡三檢視、退回關卡。' }
+];
+const TOTAL_STAGES = 5;
+const GALLERY_URL = 'https://st887105.github.io/20261129';
+const GROUPS = ['第 1 組', '第 2 組', '第 3 組', '第 4 組', '第 5 組', '第 6 組'];
+const HANDS = ['拳頭', '剪刀', '布', '未出拳'];
+const TRIAL_ORDER = ['拳頭', '剪刀', '布', '拳頭', '剪刀', '布', '拳頭', '剪刀', '布', '未出拳'];
+const MODEL_RE = /^https:\/\/teachablemachine\.withgoogle\.com\/models\/[A-Za-z0-9_-]+\/?$/;
+const PTC_RE = /^ptc\d+$/;
+const STAGES = {
+  1: { title: 'AI 怎麼學會的？', sub: '影片、概念卡、5 題小測驗' },
+  2: { title: '拍下我的手勢資料庫', sub: '4 類各拍 100 張以上' },
+  3: { title: '訓練與測試模型', sub: '出拳 10 次要認對 8 次' },
+  4: { title: '寫出永不猜輸的程式', sub: 'OSEP Scratch3＋剋拳配對' },
+  5: { title: '優化與反思：AI 公平嗎？', sub: '回答 6 個問題' }
+};
+const SLIDES = [
+  { t: '資料', d: 'AI 是從例子學會的。你拍的每一張手勢照片，就是給 AI 看的例子。例子越多、越多樣，AI 越不容易認錯。' },
+  { t: '標籤', d: '每張照片都要告訴 AI「這是哪一類」：拳頭、剪刀、布，或未出拳。標籤貼錯，AI 就會學錯。' },
+  { t: '訓練', d: '按下訓練，AI 會從幾百張照片裡找出每一類的共同特徵，做出一個「模型」。' },
+  { t: '測試', d: '用新的手勢考考模型，看它認對幾次、有多確定。認不準，就回頭補照片再訓練一次。' }
+];
+const QUIZ = [
+  { q: '幫照片標上「拳頭」「剪刀」「布」，這叫做什麼？', o: ['訓練', '標籤', '測試'], a: 1 },
+  { q: '按下 Train Model 時，AI 在做什麼？', o: ['把照片刪掉', '從很多照片找出每一類的共同特徵', '上網搜尋猜拳規則'], a: 1 },
+  { q: '用新的手勢檢查 AI 認得對不對，這叫做什麼？', o: ['測試', '標籤', '下載'], a: 0 },
+  { q: '如果每一類只拍 10 張照片，最可能發生什麼事？', o: ['AI 會更準', 'AI 比較容易認錯', '完全沒影響'], a: 1 },
+  { q: '為什麼要多一個「未出拳」類別？', o: ['讓沒出拳的時候，AI 不會亂猜成拳頭剪刀布', '讓檔案變大', '因為規定要 4 類'], a: 0 }
+];
+const MATCH = [{ you: '拳頭', win: '布' }, { you: '剪刀', win: '拳頭' }, { you: '布', win: '剪刀' }, { you: '未出拳', win: '等待' }];
+const MATCH_OPTS = ['拳頭', '剪刀', '布', '等待'];
+const SITE_OPTS = ['Teachable Machine', 'OSEP Scratch3', 'Canva', 'Gemini'];
+const ANSWER_FIELDS = [
+  { key: 's1Score', label: '第 1 關測驗' },
+  { key: 's2Counts', label: '第 2 關樣本數' },
+  { key: 's2Photo', label: '第 2 關截圖', url: true },
+  { key: 'modelUrl', label: '模型網址', url: true },
+  { key: 's3Correct', label: '第 3 關準確率' },
+  { key: 's3Reflect', label: '認錯原因' },
+  { key: 'q1', label: 'Q1 網站名稱' },
+  { key: 'q2', label: 'Q2 建模型心得' },
+  { key: 'q3', label: 'Q3 系統準不準' },
+  { key: 'q4', label: 'Q4 置信度' },
+  { key: 'q5a', label: 'Q5 優化點子一' },
+  { key: 'q5b', label: 'Q5 優化點子二' },
+  { key: 'q6', label: 'Q6 公平嗎' }
+];
+const LAST_KEY = 'rpsQuestLast';
+const TEACHER_SESSION_KEY = 'rpsQuestTeacher';
+
+/* ============================================================
+   通訊：智慧路由（GET→JSONP，POST→text/plain）
+   ============================================================ */
+function callGAS_JSONP(params, callback) {
+  if (!GAS_URL) { callback(new Error('尚未設定 GAS_URL')); return; }
+  const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+  const script = document.createElement('script');
+  let done = false;
+  const timer = setTimeout(() => { if (!done) fail(); }, 20000);
+  function cleanup() { done = true; clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+  function fail() { cleanup(); callback(new Error('JSONP 連線失敗')); }
+  window[cbName] = function (data) { cleanup(); callback(null, data); };
+  script.onerror = fail;
+  const qs = Object.entries({ ...params, callback: cbName }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  script.src = GAS_URL + '?' + qs;
+  document.head.appendChild(script);
+}
+async function callGAS_POST(data) {
+  if (!GAS_URL) throw new Error('尚未設定 GAS_URL');
+  const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data), redirect: 'follow' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
+}
+function showConnectionError() {
+  const b = $('errBanner');
+  b.textContent = '系統暫時連不上，請確認網路後重新整理頁面。';
+  b.classList.remove('hidden');
+}
+
+/* ============================================================
+   小工具
+   ============================================================ */
+const $ = id => document.getElementById(id);
+function escapeHtml(v) {
+  return (v === null || v === undefined ? '' : String(v)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeUrl(u) { const s = (u || '').toString().trim(); return /^https:\/\//i.test(s) ? s : ''; }
+function showToast(msg, type) {
+  const t = $('toast'); t.textContent = msg; t.className = type || ''; t.classList.remove('hidden');
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+function setLoading(on, text) { $('loading').classList.toggle('hidden', !on); if (text) $('loadingText').textContent = text; }
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModal(id) { $(id).classList.add('hidden'); }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.modal,.sheet').forEach(m => m.classList.add('hidden'));
+  $('kebabPop').classList.add('hidden'); $('menuPop').classList.add('hidden');
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.kebab') && !e.target.closest('#kebabPop')) $('kebabPop').classList.add('hidden');
+  if (!e.target.closest('.burger') && !e.target.closest('#menuPop')) $('menuPop').classList.add('hidden');
+  if (!e.target.closest('.tip')) document.querySelectorAll('.tip-text').forEach(t => t.classList.add('hidden'));
+});
+const VIEWS = ['view-login', 'view-map', 'stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'view-complete', 'view-teacher'];
+function showView(id) { VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id)); window.scrollTo({ top: 0 }); }
+function confirmBox(title, text, onOk) {
+  $('cfTitle').textContent = title; $('cfText').textContent = text;
+  $('cfOk').onclick = () => { closeModal('confirmModal'); onOk(); };
+  openModal('confirmModal');
+}
+function parseJSON(s, d) { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } }
+function toggleMenu() { $('menuPop').classList.toggle('hidden'); }
+function toggleTip(e) { e.stopPropagation(); e.currentTarget.nextElementSibling.classList.toggle('hidden'); }
+function showTip(b) { b.nextElementSibling.classList.remove('hidden'); }
+function hideTip(b) { b.nextElementSibling.classList.add('hidden'); }
+
+/* 版本標示 */
+function initVersion() {
+  $('verBadge').textContent = APP_VERSION; $('footVer').textContent = APP_VERSION;
+  const isLocal = location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.host);
+  const bar = $('envBar');
+  bar.textContent = isLocal ? `本機測試環境（${APP_VERSION}）` : `目前運行於 GitHub Pages 正式環境（${APP_VERSION}）`;
+  bar.classList.toggle('local', isLocal);
+  if (!GAS_URL) { bar.textContent = `尚未連上後端：請先在 index.html 貼上 GAS 網址（${APP_VERSION}）`; bar.classList.add('local'); }
+}
+function openChangelog() {
+  $('clList').innerHTML = CHANGELOG.map((c, i) => `<div class="cl-item"><b>${escapeHtml(c.version)}</b> ${i === 0 ? '<span class="tag tag-green">最新</span>' : ''} <span class="muted">${escapeHtml(c.date)}</span><br>${escapeHtml(c.desc)}</div>`).join('');
+  openModal('clModal');
+}
+function updateCamNotes() { const small = window.innerWidth < 760; document.querySelectorAll('.camNote').forEach(n => n.classList.toggle('hidden', !small)); }
+window.addEventListener('resize', updateCamNotes);
+
+/* ============================================================
+   登入
+   ============================================================ */
+let currentStudent = null;
+let pickedGroup = '';
+function cleanPtc(v) { return String(v || '').trim().toLowerCase().split('@')[0]; }
+function ptcHint() {
+  const v = cleanPtc($('inPtc').value), t = $('ptcHintText');
+  if (!v) { t.textContent = '一定要打 ptc 開頭，後面接數字。'; t.style.color = ''; return; }
+  if (PTC_RE.test(v)) { t.textContent = '帳號格式正確：' + v; t.style.color = 'var(--green)'; return; }
+  t.textContent = v.startsWith('ptc') ? 'ptc 後面只能接數字' : '記得要打 ptc 開頭';
+  t.style.color = 'var(--red)';
+}
+function openGroupSheet() {
+  $('grpGrid').innerHTML = GROUPS.map(g => `<button type="button" class="${g === pickedGroup ? 'on' : ''}" onclick="pickGroup('${g}')">${g}</button>`).join('');
+  openModal('groupSheet');
+}
+function pickGroup(g) { pickedGroup = g; $('groupLabel').textContent = g; openGroupSheet(); }
+function closeGroupSheet() { closeModal('groupSheet'); }
+function doLogin() {
+  const ptc = cleanPtc($('inPtc').value), name = $('inName').value.trim();
+  if (!PTC_RE.test(ptc)) { showToast('PTC 帳號要以 ptc 開頭、後面接數字', 'err'); $('inPtc').focus(); return; }
+  if (!pickedGroup) { showToast('請先選組別', 'err'); openGroupSheet(); return; }
+  $('btnLogin').disabled = true; setLoading(true, '報到中…');
+  callGAS_JSONP({ action: 'login', ptc, name, group: pickedGroup }, (err, res) => {
+    setLoading(false); $('btnLogin').disabled = false;
+    if (err) { showConnectionError(); showToast('連不上系統，請稍後再試', 'err'); return; }
+    if (!res.ok) { showToast(res.message || '登入失敗', 'err'); if (res.needName) $('inName').focus(); return; }
+    currentStudent = res.student;
+    currentStudent.step = Number(currentStudent.step) || 1;
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ ptc, group: pickedGroup })); } catch (e) { /* ignore */ }
+    showToast(res.isNew ? '報到成功，歡迎加入研究所' : '歡迎回來，接著做吧', '');
+    afterLogin();
+  });
+}
+function afterLogin() {
+  const who = `${currentStudent.name || ''}｜${currentStudent.group || ''}`;
+  $('studentChip').textContent = who; $('studentChip').classList.remove('hidden');
+  $('menuWho').textContent = who; $('navLogout').classList.remove('hidden');
+  goMap();
+}
+function logout() {
+  currentStudent = null; sessionStorage.removeItem(TEACHER_SESSION_KEY);
+  $('studentChip').classList.add('hidden'); $('navLogout').classList.add('hidden'); $('menuWho').textContent = '';
+  showView('view-login');
+}
+
+/* ============================================================
+   關卡地圖
+   ============================================================ */
+function goMap() {
+  if (!currentStudent) { if (!sessionStorage.getItem(TEACHER_SESSION_KEY)) showView('view-login'); return; }
+  const step = currentStudent.step, done = Math.min(step - 1, TOTAL_STAGES);
+  $('mapBar').style.width = (done / TOTAL_STAGES * 100) + '%';
+  $('mapCount').textContent = `${done} / ${TOTAL_STAGES} 關`;
+  $('mapWho').textContent = `${currentStudent.name || ''}｜${currentStudent.group || ''}｜${currentStudent.studentKey}`;
+  $('stageList').innerHTML = [1, 2, 3, 4, 5].map(n => {
+    const st = STAGES[n];
+    const state = n < step ? 'done' : (n === step ? 'now' : 'lock');
+    const label = state === 'done' ? '<span class="tag tag-green">已過關</span>' : state === 'now' ? '<span class="tag tag-blue">進行中</span>' : '<span class="tag tag-gray">未解鎖</span>';
+    return `<button class="stage-card ${state === 'now' ? 'current' : ''} ${state === 'lock' ? 'locked' : ''}" ${state === 'lock' ? 'aria-disabled="true"' : ''} onclick="openStage(${n})">
+      <span class="num ${state === 'done' ? 'done' : state === 'now' ? 'now' : ''}">${n}</span>
+      <span class="stack" style="gap:2px;flex:1"><b style="font-size:16px">${st.title}</b><span class="muted">${st.sub}</span></span>${label}</button>`;
+  }).join('');
+  showView(step > TOTAL_STAGES ? 'view-map' : 'view-map');
+}
+function openStage(n) {
+  if (!currentStudent) return;
+  if (n > currentStudent.step) { showToast('先完成前面的關卡才能解鎖', 'info'); return; }
+  ({ 1: initStage1, 2: initStage2, 3: initStage3, 4: initStage4, 5: initStage5 })[n]();
+  showView('stage-' + n); updateCamNotes();
+}
+function saveProgress(nextStep, fields) {
+  const step = Math.max(currentStudent.step, nextStep);
+  return callGAS_POST({ action: 'saveProgress', studentKey: currentStudent.studentKey, step, fields: fields || {} })
+    .then(res => {
+      if (!res.ok) throw new Error(res.message || '儲存失敗');
+      currentStudent.step = res.step || step;
+      Object.keys(fields || {}).forEach(k => { const v = fields[k]; currentStudent[k] = typeof v === 'object' ? JSON.stringify(v) : v; });
+      return res;
+    });
+}
+function passStage(n, extraText) {
+  $('passTitle').textContent = n >= TOTAL_STAGES ? '五關全部完成！' : `第 ${n} 關過關`;
+  $('passText').textContent = extraText || (n < TOTAL_STAGES ? `第 ${n + 1} 關「${STAGES[n + 1].title}」解鎖了。` : '');
+  if (n >= TOTAL_STAGES) { $('completeWho').textContent = `${currentStudent.name}｜${currentStudent.group}`; showView('view-complete'); return; }
+  openModal('passModal');
+}
+
+/* ============================================================
+   第 1 關：概念卡＋測驗
+   ============================================================ */
+let slideIdx = 0;
+function renderSlide() {
+  const s = SLIDES[slideIdx];
+  $('slideNo').textContent = `${slideIdx + 1} / ${SLIDES.length}`;
+  $('slideTitle').textContent = s.t; $('slideText').textContent = s.d;
+  $('slideDots').innerHTML = SLIDES.map((_, i) => `<span class="${i === slideIdx ? 'on' : ''}"></span>`).join('');
+}
+function slide(d) { slideIdx = (slideIdx + d + SLIDES.length) % SLIDES.length; renderSlide(); }
+function initStage1() {
+  slideIdx = 0; renderSlide();
+  $('quizBox').innerHTML = QUIZ.map((q, i) => `<fieldset class="q" id="q_${i}"><legend>${i + 1}. ${q.q}</legend>${q.o.map((o, j) => `<label class="opt"><input type="radio" name="quiz${i}" value="${j}">${o}</label>`).join('')}</fieldset>`).join('');
+  $('quizResult').classList.add('hidden');
+}
+function gradeQuiz() {
+  let ok = 0, blank = 0;
+  QUIZ.forEach((q, i) => {
+    const sel = document.querySelector(`input[name="quiz${i}"]:checked`);
+    const box = $('q_' + i); box.classList.remove('right', 'wrong');
+    if (!sel) { blank++; return; }
+    const right = Number(sel.value) === q.a; if (right) ok++;
+    box.classList.add(right ? 'right' : 'wrong');
+  });
+  if (blank) { showToast(`還有 ${blank} 題沒選`, 'err'); return; }
+  const r = $('quizResult'); r.classList.remove('hidden');
+  if (ok >= 4) {
+    r.className = 'okbox mt12'; r.textContent = `答對 ${ok} / 5 題，過關！`;
+    setLoading(true, '儲存中…');
+    saveProgress(2, { s1Score: `${ok}/5` }).then(() => { setLoading(false); passStage(1); })
+      .catch(() => { setLoading(false); showToast('進度暫時存不進去，請再按一次交卷', 'err'); });
+  } else {
+    r.className = 'badbox mt12'; r.textContent = `答對 ${ok} / 5 題，要答對 4 題。紅框的題目再想一想，可以回頭看概念卡。`;
+  }
+}
+
+/* ============================================================
+   第 2 關：資料庫
+   ============================================================ */
+let s2PhotoData = '', s2PhotoUrl = '';
+function initStage2() {
+  const c = parseJSON(currentStudent.s2Counts, null);
+  HANDS.forEach((h, i) => { $('cnt' + i).value = c && c[h] !== undefined ? c[h] : ''; });
+  const chk = parseJSON(currentStudent.s2Checks, []);
+  document.querySelectorAll('.s2chk').forEach((b, i) => { b.checked = !!chk[i]; });
+  s2PhotoData = ''; s2PhotoUrl = currentStudent.s2Photo || '';
+  $('s2Preview').classList.add('hidden'); $('s2File').value = '';
+  $('s2PhotoState').textContent = s2PhotoUrl ? '已經傳過截圖了，要換再選一張。截圖只有老師看得到。' : '截圖只有老師看得到。';
+}
+function pickPhoto(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  if (!/^image\//.test(f.type)) { showToast('請選圖片檔', 'err'); return; }
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const max = 1280, sc = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    s2PhotoData = cv.toDataURL('image/jpeg', 0.82);
+    $('s2Preview').src = s2PhotoData; $('s2Preview').classList.remove('hidden');
+    $('s2PhotoState').textContent = '截圖準備好了，按送出就會上傳。';
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => showToast('這張圖讀不出來，換一張試試', 'err');
+  img.src = url;
+}
+function submitStage2() {
+  const counts = {}; let low = [];
+  HANDS.forEach((h, i) => { const v = parseInt($('cnt' + i).value, 10); counts[h] = isNaN(v) ? 0 : v; if (counts[h] < 100) low.push(h); });
+  const checks = [...document.querySelectorAll('.s2chk')].map(b => b.checked);
+  if (low.length) { showToast(`${low.join('、')} 還不到 100 張`, 'err'); return; }
+  if (checks.some(c => !c)) { showToast('檢查清單還有沒勾的', 'err'); return; }
+  if (!s2PhotoData && !s2PhotoUrl) { showToast('請上傳一張截圖', 'err'); return; }
+  confirmBox('確認送出第 2 關', `拳頭 ${counts['拳頭']}、剪刀 ${counts['剪刀']}、布 ${counts['布']}、未出拳 ${counts['未出拳']} 張\n截圖會存到老師的雲端硬碟。`, async () => {
+    setLoading(true, '上傳中…');
+    try {
+      if (s2PhotoData) {
+        const up = await callGAS_POST({ action: 'uploadPhoto', studentKey: currentStudent.studentKey, imageBase64: s2PhotoData });
+        if (!up.ok) throw new Error(up.message);
+        s2PhotoUrl = up.url; s2PhotoData = '';
+      }
+      await saveProgress(3, { s2Counts: counts, s2Checks: checks, s2Photo: s2PhotoUrl });
+      setLoading(false); passStage(2);
+    } catch (e) { setLoading(false); showToast('上傳失敗，請再試一次', 'err'); }
+  });
+}
+
+/* ============================================================
+   第 3 關：訓練與測試
+   ============================================================ */
+function initStage3() {
+  $('modelUrl').value = currentStudent.modelUrl || ''; checkModelUrl(false);
+  const saved = parseJSON(currentStudent.s3Trials, []);
+  $('trialBody').innerHTML = TRIAL_ORDER.map((h, i) => {
+    const t = saved[i] || {};
+    return `<tr><td>${i + 1}</td><td><b>${h}</b></td>
+      <td><select id="tg${i}" onchange="calcTrials()" aria-label="第 ${i + 1} 次 AI 認成"><option value="">選一個</option>${HANDS.map(x => `<option ${t.ai === x ? 'selected' : ''}>${x}</option>`).join('')}</select></td>
+      <td><input id="tc${i}" type="number" min="0" max="100" inputmode="numeric" value="${t.conf !== undefined && t.conf !== '' ? escapeHtml(t.conf) : ''}" oninput="calcTrials()" aria-label="第 ${i + 1} 次置信度"></td>
+      <td id="tr${i}"></td></tr>`;
+  }).join('');
+  $('s3Reflect').value = currentStudent.s3Reflect || '';
+  $('s3Msg').classList.add('hidden');
+  calcTrials();
+}
+function modelUrlChanged() { $('openModel').classList.add('hidden'); $('modelState').textContent = '按「檢查網址」確認。'; $('modelState').style.color = ''; }
+function checkModelUrl(toast) {
+  const v = $('modelUrl').value.trim(), st = $('modelState');
+  if (!v) { st.textContent = '還沒貼網址。'; st.style.color = ''; $('openModel').classList.add('hidden'); return false; }
+  if (MODEL_RE.test(v)) {
+    st.textContent = '格式正確：是 Teachable Machine 的模型網址'; st.style.color = 'var(--green)';
+    $('openModel').href = v; $('openModel').classList.remove('hidden');
+    if (toast) showToast('模型網址格式正確');
+    return true;
+  }
+  st.textContent = '格式不對：要是 https://teachablemachine.withgoogle.com/models/ 開頭的網址'; st.style.color = 'var(--red)';
+  $('openModel').classList.add('hidden');
+  if (toast) showToast('模型網址格式不對', 'err');
+  return false;
+}
+function readTrials() {
+  return TRIAL_ORDER.map((h, i) => ({ you: h, ai: $('tg' + i).value, conf: $('tc' + i).value }));
+}
+function calcTrials() {
+  const tr = readTrials(); let ok = 0;
+  tr.forEach((t, i) => {
+    const c = $('tr' + i);
+    if (!t.ai) { c.textContent = ''; c.className = ''; return; }
+    const right = t.ai === t.you; if (right) ok++;
+    c.textContent = right ? '對' : '錯'; c.className = right ? 'res-ok' : 'res-bad';
+  });
+  $('trialScore').textContent = `${ok} / 10`;
+  $('trialScore').style.color = ok >= 8 ? 'var(--green)' : '';
+  return { tr, ok };
+}
+function trialFields() {
+  const { tr, ok } = calcTrials();
+  return { tr, ok, fields: { modelUrl: MODEL_RE.test($('modelUrl').value.trim()) ? $('modelUrl').value.trim() : '', s3Trials: tr, s3Correct: `${ok}/10`, s3Reflect: $('s3Reflect').value.trim() } };
+}
+function saveStage3Only() {
+  const { fields } = trialFields();
+  setLoading(true, '儲存中…');
+  saveProgress(currentStudent.step, fields).then(() => { setLoading(false); showToast('測試紀錄已存好'); })
+    .catch(() => { setLoading(false); showToast('暫時存不進去，請再試一次', 'err'); });
+}
+function submitStage3() {
+  const msg = $('s3Msg');
+  if (!checkModelUrl(false)) { showToast('先貼上正確的模型網址', 'err'); return; }
+  const { tr, ok, fields } = trialFields();
+  const empty = tr.filter(t => !t.ai || t.conf === '').length;
+  if (empty) { showToast(`還有 ${empty} 次沒填完`, 'err'); return; }
+  if (tr.some(t => Number(t.conf) < 0 || Number(t.conf) > 100)) { showToast('置信度要在 0 到 100 之間', 'err'); return; }
+  if (ok < 10 && fields.s3Reflect.length < 8) { showToast('有認錯的話，請寫下原因（至少 8 個字）', 'err'); $('s3Reflect').focus(); return; }
+  if (ok < 8) {
+    msg.className = 'badbox'; msg.classList.remove('hidden');
+    msg.innerHTML = `認對 ${ok} 次，還差一點。回第 2 關補拍<b>認錯的那一類</b>，重新訓練、上傳，再測一次。<br>資料不夠，AI 就學不好，這正是這一關要學的。`;
+    saveProgress(currentStudent.step, fields).catch(() => {});
+    return;
+  }
+  confirmBox('確認送出第 3 關', `${currentStudent.group}｜準確率 ${ok} / 10\n模型網址會存到老師的試算表，送出後還能回來重測。`, () => {
+    setLoading(true, '儲存中…');
+    saveProgress(4, fields).then(() => { setLoading(false); passStage(3); })
+      .catch(() => { setLoading(false); showToast('暫時存不進去，請再試一次', 'err'); });
+  });
+}
+
+/* ============================================================
+   第 4 關：剋拳配對＋程式
+   ============================================================ */
+let matchOk = false;
+function initStage4() {
+  const saved = parseJSON(currentStudent.s4Match, {});
+  $('matchBox').innerHTML = MATCH.map((m, i) => `<div class="match-row"><b>你出${m.you}</b><span aria-hidden="true">→</span>
+    <select id="mt${i}" aria-label="你出${m.you}，電腦要出"><option value="">電腦要出…</option>${MATCH_OPTS.map(o => `<option ${saved[m.you] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`).join('');
+  const chk = parseJSON(currentStudent.s4Checks, []);
+  document.querySelectorAll('.s4chk').forEach((b, i) => { b.checked = !!chk[i]; });
+  $('s4Model').textContent = currentStudent.modelUrl ? '你們的模型網址：' + currentStudent.modelUrl : '';
+  $('matchMsg').classList.add('hidden'); matchOk = false;
+}
+function readMatch() { const o = {}; MATCH.forEach((m, i) => { o[m.you] = $('mt' + i).value; }); return o; }
+function checkMatch() {
+  const ans = readMatch(), msg = $('matchMsg');
+  if (Object.values(ans).some(v => !v)) { showToast('四個都要選', 'err'); return false; }
+  const wrong = MATCH.filter(m => ans[m.you] !== m.win).map(m => m.you);
+  msg.classList.remove('hidden');
+  if (wrong.length) { msg.className = 'badbox'; msg.textContent = `「你出${wrong.join('」「你出')}」再想一想：電腦要出哪一個才會贏？`; matchOk = false; return false; }
+  msg.className = 'okbox'; msg.textContent = '全部正確！程式就照這個規則寫。'; matchOk = true; return true;
+}
+function submitStage4() {
+  if (!checkMatch()) return;
+  const checks = [...document.querySelectorAll('.s4chk')].map(b => b.checked);
+  if (checks.some(c => !c)) { showToast('完成清單還有沒勾的', 'err'); return; }
+  confirmBox('確認送出第 4 關', '你們的系統已經會出剋你的拳，實測作品也交到作品畫廊了。', () => {
+    setLoading(true, '儲存中…');
+    saveProgress(5, { s4Match: readMatch(), s4Checks: checks }).then(() => { setLoading(false); passStage(4); })
+      .catch(() => { setLoading(false); showToast('暫時存不進去，請再試一次', 'err'); });
+  });
+}
+
+/* ============================================================
+   第 5 關：反思
+   ============================================================ */
+function initStage5() {
+  ['q1a', 'q1b'].forEach(id => { $(id).innerHTML = '<option value="">選一個</option>' + SITE_OPTS.map(o => `<option>${o}</option>`).join(''); });
+  const q1 = parseJSON(currentStudent.q1, null);
+  if (q1 && typeof q1 === 'object') { $('q1a').value = q1.model || ''; $('q1b').value = q1.code || ''; }
+  ['q2', 'q3', 'q4', 'q5a', 'q5b', 'q6'].forEach(k => { $(k).value = currentStudent[k] || ''; });
+  $('s5Msg').classList.add('hidden');
+}
+function s5Fields() {
+  const f = { q1: { model: $('q1a').value, code: $('q1b').value } };
+  ['q2', 'q3', 'q4', 'q5a', 'q5b', 'q6'].forEach(k => { f[k] = $(k).value.trim(); });
+  return f;
+}
+function saveStage5Only() {
+  setLoading(true, '儲存中…');
+  saveProgress(currentStudent.step, s5Fields()).then(() => { setLoading(false); showToast('答案已存好'); })
+    .catch(() => { setLoading(false); showToast('暫時存不進去，請再試一次', 'err'); });
+}
+function submitStage5() {
+  const f = s5Fields(), msg = $('s5Msg');
+  if (!f.q1.model || !f.q1.code) { showToast('Q1 兩格都要選', 'err'); return; }
+  if (f.q1.model !== 'Teachable Machine' || f.q1.code !== 'OSEP Scratch3') {
+    msg.className = 'badbox'; msg.classList.remove('hidden'); msg.textContent = 'Q1 再想一想：第 2、3 關用哪個網站拍照訓練？第 4 關在哪裡放積木？'; return;
+  }
+  const short = [['q2', 'Q2'], ['q3', 'Q3'], ['q4', 'Q4'], ['q5a', 'Q5 功能一'], ['q5b', 'Q5 功能二'], ['q6', 'Q6']].filter(([k]) => f[k].length < 8).map(x => x[1]);
+  if (short.length) { msg.className = 'badbox'; msg.classList.remove('hidden'); msg.textContent = `${short.join('、')} 至少寫 8 個字。`; return; }
+  msg.classList.add('hidden');
+  confirmBox('確認送出第 5 關', '送出後還可以回來修改答案。', () => {
+    setLoading(true, '儲存中…');
+    saveProgress(6, f).then(() => { setLoading(false); passStage(5); })
+      .catch(() => { setLoading(false); showToast('暫時存不進去，請再試一次', 'err'); });
+  });
+}
+
+/* ============================================================
+   老師主控台
+   ============================================================ */
+let allStudents = [], teacherViewMode = 'table', kebabKey = '';
+function callTeacher(params, callback) {
+  callGAS_JSONP(Object.assign({ tpw: sessionStorage.getItem(TEACHER_SESSION_KEY) || '' }, params), (err, res) => {
+    if (!err && res && res.authError) { sessionStorage.removeItem(TEACHER_SESSION_KEY); showToast(res.message, 'err'); showView('view-login'); openTeacherLogin(); return; }
+    callback(err, res);
+  });
+}
+function openTeacherLogin() { $('tPwd').value = ''; openModal('pwdModal'); setTimeout(() => $('tPwd').focus(), 50); }
+function teacherLogin() {
+  const pw = $('tPwd').value.trim(); if (!pw) return;
+  setLoading(true, '確認中…');
+  callGAS_JSONP({ action: 'verifyTeacherPassword', password: pw }, (err, res) => {
+    setLoading(false);
+    if (err) { showConnectionError(); return; }
+    if (!res.ok) { showToast('密碼不對', 'err'); return; }
+    sessionStorage.setItem(TEACHER_SESSION_KEY, pw); closeModal('pwdModal');
+    currentStudent = null; $('studentChip').classList.add('hidden'); $('navLogout').classList.remove('hidden');
+    showView('view-teacher'); $('tFocus').innerHTML = '<option value="">全部欄位</option>' + ANSWER_FIELDS.map(f => `<option value="${f.key}">${f.label}</option>`).join('');
+    loadStudents();
+  });
+}
+function skeleton() {
+  return '<div class="card stack">' + Array.from({ length: 5 }, (_, i) => `<div class="skel" style="width:${[90, 70, 80, 60, 75][i]}%"></div>`).join('') + '</div>';
+}
+function loadStudents() {
+  $('tWrap').innerHTML = skeleton();
+  callTeacher({ action: 'getStudents' }, (err, res) => {
+    if (err || !res || !res.ok) { $('tWrap').innerHTML = '<p class="badbox">讀不到學生資料，請重新整理。</p>'; return; }
+    allStudents = res.data || [];
+    const dates = [...new Set(allStudents.map(s => String(s.lastLogin || '').slice(0, 10)).filter(Boolean))].sort().reverse();
+    const keepD = $('tDate').value, keepG = $('tGroup').value;
+    $('tDate').innerHTML = '<option value="">全部</option>' + dates.map(d => `<option>${d}</option>`).join('');
+    $('tDate').value = dates.includes(keepD) ? keepD : '';
+    const groups = [...new Set(allStudents.map(s => String(s.group || '')).filter(Boolean))].sort();
+    $('tGroup').innerHTML = '<option value="">全部</option>' + groups.map(g => `<option>${escapeHtml(g)}</option>`).join('');
+    $('tGroup').value = groups.includes(keepG) ? keepG : '';
+    renderStudents();
+  });
+}
+function tView(v) {
+  teacherViewMode = v;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('tFocusWrap').classList.toggle('hidden', v !== 'card');
+  renderStudents();
+}
+function fmtField(s, key) {
+  const v = s[key];
+  if (v === '' || v === null || v === undefined) return '';
+  if (key === 's2Counts') { const c = parseJSON(v, null); return c ? HANDS.map(h => `${h} ${c[h] ?? '-'}`).join('／') : String(v); }
+  if (key === 'q1') { const q = parseJSON(v, null); return q ? `建模型：${q.model || '-'}｜寫程式：${q.code || '-'}` : String(v); }
+  return String(v);
+}
+function fieldHtml(s, f, clamp) {
+  const t = fmtField(s, f.key);
+  if (!t) return '<span class="muted">—</span>';
+  if (f.url) { const u = safeUrl(t); return u ? `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">開啟</a>` : escapeHtml(t); }
+  return `<div class="ans ${clamp ? 'clamp-4' : ''}">${escapeHtml(t)}</div>`;
+}
+function stepNow(s) { return Math.min(Number(s.step) || 1, TOTAL_STAGES + 1); }
+function stepText(s) { const n = stepNow(s); return n > TOTAL_STAGES ? '完成' : `第 ${n} 關`; }
+function filtered() {
+  const kw = $('tSearch').value.trim().toLowerCase(), day = $('tDate').value, g = $('tGroup').value;
+  return allStudents.filter(s => (!kw || String(s.studentKey).toLowerCase().includes(kw) || String(s.name).toLowerCase().includes(kw))
+    && (!day || String(s.lastLogin || '').startsWith(day)) && (!g || String(s.group) === g))
+    .sort((a, b) => stepNow(b) - stepNow(a) || String(a.group).localeCompare(String(b.group)));
+}
+function renderStudents() {
+  const list = filtered();
+  const done = list.filter(s => stepNow(s) > TOTAL_STAGES).length;
+  const s3 = list.map(s => parseInt(String(s.s3Correct || ''), 10)).filter(n => !isNaN(n));
+  $('tStats').innerHTML = [['人數', list.length], ['已完成', done], ['進行中', list.length - done], ['第 3 關平均', s3.length ? (s3.reduce((a, b) => a + b, 0) / s3.length).toFixed(1) + ' / 10' : '—']]
+    .map(([k, v]) => `<div class="stat"><span class="muted">${k}</span><b>${v}</b></div>`).join('');
+  const wrap = $('tWrap');
+  if (!list.length) { wrap.innerHTML = '<p class="muted">還沒有學生資料。學生用 PTC 帳號登入後就會出現在這裡。</p>'; return; }
+  if (teacherViewMode === 'table') {
+    wrap.innerHTML = `<div class="tblwrap"><table class="tbl"><thead><tr><th>PTC 帳號</th><th>姓名</th><th>組別</th><th>進度</th><th>測驗</th><th>準確率</th><th>模型</th><th>最近登入</th><th></th></tr></thead><tbody>` +
+      list.map(s => `<tr><td>${escapeHtml(s.studentKey)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.group)}</td><td>${stepText(s)}</td><td>${escapeHtml(s.s1Score)}</td><td>${escapeHtml(s.s3Correct)}</td>
+        <td>${safeUrl(s.modelUrl) ? `<a href="${escapeHtml(safeUrl(s.modelUrl))}" target="_blank" rel="noopener">開啟</a>` : ''}</td><td>${escapeHtml(String(s.lastLogin || '').slice(5, 16))}</td>
+        <td><button class="kebab" aria-label="更多動作" onclick="openKebab(event,'${escapeHtml(s.studentKey)}')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1B2430" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></td></tr>`).join('') + '</tbody></table></div>';
+  } else if (teacherViewMode === 'list') {
+    wrap.innerHTML = list.map(s => `<div class="list-item"><div class="row" style="justify-content:space-between"><b>${escapeHtml(s.name)}｜${escapeHtml(s.group)}｜${escapeHtml(s.studentKey)}</b><span class="tag ${stepNow(s) > TOTAL_STAGES ? 'tag-green' : 'tag-blue'}">${stepText(s)}</span></div>
+      <div class="row"><div class="progress"><div style="width:${Math.min(stepNow(s) - 1, TOTAL_STAGES) / TOTAL_STAGES * 100}%"></div></div></div>
+      <div class="cards3">${ANSWER_FIELDS.map(f => `<div><div class="ans-label">${f.label}</div>${fieldHtml(s, f, true)}</div>`).join('')}</div>
+      <div><button class="btn btn-ghost" onclick="openDetail('${escapeHtml(s.studentKey)}')">看全文</button></div></div>`).join('');
+  } else {
+    const focus = ANSWER_FIELDS.find(f => f.key === $('tFocus').value);
+    wrap.innerHTML = `<div class="cards3">` + list.map(s => `<button class="wcard" onclick="openDetail('${escapeHtml(s.studentKey)}')"><b>${escapeHtml(s.name)}｜${escapeHtml(s.group)}</b><span class="muted">${stepText(s)}</span>
+      ${(focus ? [focus] : ANSWER_FIELDS.filter(f => ['q2', 'q5a', 'q6'].includes(f.key))).map(f => `<div class="ans-label">${f.label}</div>${f.url ? fieldHtml(s, f, false) : `<div class="ans ${focus ? '' : 'clamp-4'}">${escapeHtml(fmtField(s, f.key)) || '—'}</div>`}`).join('')}</button>`).join('') + '</div>';
+  }
+}
+function openKebab(e, key) {
+  e.stopPropagation(); kebabKey = key;
+  const p = $('kebabPop'), r = e.currentTarget.getBoundingClientRect();
+  p.innerHTML = `<button onclick="openDetail(kebabKey)">看詳情</button><button onclick="openReset(kebabKey)">退回關卡…</button>`;
+  p.style.top = Math.min(r.bottom + 4, window.innerHeight - 110) + 'px';
+  p.style.left = Math.max(8, r.right - 170) + 'px';
+  p.classList.remove('hidden');
+}
+function findStu(key) { return allStudents.find(s => String(s.studentKey) === key); }
+function openDetail(key) {
+  $('kebabPop').classList.add('hidden');
+  const s = findStu(key); if (!s) return;
+  const tr = parseJSON(s.s3Trials, []);
+  $('detailBody').innerHTML = `<b class="h2">${escapeHtml(s.name)}｜${escapeHtml(s.group)}</b><span class="muted">${escapeHtml(s.studentKey)}｜${stepText(s)}｜最近登入 ${escapeHtml(s.lastLogin)}</span>` +
+    ANSWER_FIELDS.map(f => `<div><div class="ans-label">${f.label}</div>${fieldHtml(s, f, false)}</div>`).join('') +
+    (tr.length ? `<div><div class="ans-label">10 次測試</div><div class="tblwrap"><table class="tbl"><thead><tr><th>次</th><th>出</th><th>AI 認成</th><th>置信度</th></tr></thead><tbody>${tr.map((t, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(t.you)}</td><td class="${t.ai === t.you ? 'res-ok' : 'res-bad'}">${escapeHtml(t.ai)}</td><td>${escapeHtml(t.conf)}%</td></tr>`).join('')}</tbody></table></div></div>` : '');
+  openModal('detailModal');
+}
+function openReset(key) {
+  $('kebabPop').classList.add('hidden');
+  const s = findStu(key); if (!s) return;
+  kebabKey = key;
+  $('resetWho').textContent = `${s.name}｜${s.group}｜目前在${stepText(s)}`;
+  $('resetTo').value = String(Math.max(1, Math.min(stepNow(s) - 1, TOTAL_STAGES)));
+  openModal('resetModal');
+}
+function doReset() {
+  closeModal('resetModal'); setLoading(true, '處理中…');
+  callGAS_POST({ action: 'resetStudent', tpw: sessionStorage.getItem(TEACHER_SESSION_KEY) || '', studentKey: kebabKey, toStep: $('resetTo').value })
+    .then(res => { setLoading(false); if (!res.ok) { showToast(res.message || '退回失敗', 'err'); return; } showToast('已退回'); loadStudents(); })
+    .catch(() => { setLoading(false); showToast('暫時連不上，請再試一次', 'err'); });
+}
+
+/* ============================================================
+   啟動
+   ============================================================ */
+initVersion(); updateCamNotes();
+try { const last = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); if (last) { $('inPtc').value = last.ptc || ''; if (last.group) { pickedGroup = last.group; $('groupLabel').textContent = last.group; } ptcHint(); } } catch (e) { /* ignore */ }
+if (!GAS_URL) $('btnLogin').disabled = true;
+</script>
+</body>
+</html>
